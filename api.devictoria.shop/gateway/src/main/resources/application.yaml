@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: api
+  cloud:
+    config:
+      enabled: false
+    gateway:
+      routes:
+        # Auth Service 라우팅 - /api/auth 경로는 authservice로
+        - id: auth-service
+          uri: http://authservice:8080
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=2  # /api/auth 제거하고 전달
+        
+        # 카카오 OAuth 콜백 라우팅 - /oauth2/kakao/callback 경로는 authservice로
+        - id: kakao-oauth-callback
+          uri: http://authservice:8080
+          predicates:
+            - Path=/oauth2/kakao/callback/**
+          filters:
+            - RewritePath=/oauth2/kakao/callback, /kakao/callback
+        
+        # 구글 OAuth 콜백 라우팅 - /oauth2/google/callback 경로는 authservice로
+        - id: google-oauth-callback
+          uri: http://authservice:8080
+          predicates:
+            - Path=/oauth2/google/callback/**
+          filters:
+            - RewritePath=/oauth2/google/callback, /google/callback
+        
+        # 네이버 OAuth 콜백 라우팅 - /oauth2/naver/callback 경로는 authservice로
+        - id: naver-oauth-callback
+          uri: http://authservice:8080
+          predicates:
+            - Path=/oauth2/naver/callback/**
+          filters:
+            - RewritePath=/oauth2/naver/callback, /naver/callback
+        
+        # User Service 라우팅
+        - id: user-service
+          uri: http://userservice:8082
+          predicates:
+            - Path=/api/user/**
+      
+      # 글로벌 CORS 설정
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+server:
+  port: 8080

@@ -1,0 +1,35 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "9000:9000"
+    container_name: gateway-app
+    networks:
+      - app-network
+
+  crawlerservice:
+    build:
+      context: .
+      dockerfile: services/crawlerservice/Dockerfile
+    ports:
+      - "9001:9001"
+    container_name: crawler-service
+    networks:
+      - app-network
+
+  chatbotservice:
+    build:
+      context: .
+      dockerfile: services/chatbotservice/Dockerfile
+    ports:
+      - "9002:9002"
+    container_name: chatbot-service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
